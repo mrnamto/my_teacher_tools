@@ -112,8 +112,32 @@ button.alt:hover{background:var(--acs)}
 #tzd .cb{overflow:auto;display:flex;flex-direction:column;gap:.45rem}
 #tzd textarea{height:min(44vh,26rem);font:.78rem/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;resize:vertical}
 #tzd .row button{margin-top:0}
+.tbx .tgs{flex-direction:column;flex-wrap:nowrap;gap:.75rem;margin-top:0}
+.tbx .tg{width:100%}
+.tbx .tr button{width:auto}
+.tbx .tr .tb{flex:1 1 6.2rem;white-space:normal;text-align:center}
+.tbx .tr .sw{flex:none;width:1.5rem;height:1.5rem;padding:0}
 </style>
-<script src="common.js?v=3"></script></head>
+<script>/* Dự phòng: tool vẫn chạy được khi common.js chưa tải hoặc còn bản cũ */
+if(typeof window.xev!=='function'){window.xev=function(s){s=String(s).trim().replace(/,/g,'.').replace(/\s+/g,'').replace(/π/g,'pi').replace(/√|căn/gi,'sqrt').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-');
+ if(!s||!/^[0-9a-z+\-*/^().]*$/i.test(s))return NaN;
+ var i=0,bad=function(){i=1e9;return NaN},E,T,U,P,A;
+ E=function(){var v=T();while(s[i]=='+'||s[i]=='-'){var o=s[i++],r=T();v=o=='+'?v+r:v-r}return v};
+ T=function(){var v=U();for(;;){var c=s[i];if(c=='*'||c=='/'){i++;var r=U();v=c=='*'?v*r:v/r}else if(c=='('||s.indexOf('sqrt',i)==i||s.indexOf('pi',i)==i)v*=U();else break}return v};
+ U=function(){if(s[i]=='-'){i++;return-U()}if(s[i]=='+'){i++;return U()}var b=P();if(s[i]=='^'){i++;return Math.pow(b,U())}return b};
+ P=function(){if(s[i]=='('){i++;var v=E();if(s[i]!=')')return bad();i++;return v}
+  if(s.indexOf('sqrt',i)==i){i+=4;return Math.sqrt(s[i]=='('?P():A())}
+  return A()};
+ A=function(){if(s[i]=='(')return P();if(s.indexOf('pi',i)==i){i+=2;return Math.PI}if(s.indexOf('sqrt',i)==i)return P();
+  var m=/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(s.slice(i));if(!m)return bad();i+=m[0].length;return+m[0]};
+ var v=E();return i==s.length&&isFinite(v)?v:NaN};}
+if(typeof window.exampleChips!=='function'){var __s=document.createElement('style');__s.textContent='.exs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:.85rem;color:#5b6b8a}.exs b{font-weight:600}.exs button{border:1px solid #cfdcf3;background:#fff;color:#1d4ed8;border-radius:999px;padding:4px 11px;cursor:pointer;font:inherit}';document.head.appendChild(__s);window.exampleChips=function(host,items){
+    if(!host)return;var d=document.createElement("div");d.className="exs";
+    var l=document.createElement("b");l.textContent="Ví dụ mẫu:";d.appendChild(l);
+    items.forEach(function(it){var b=document.createElement("button");b.type="button";b.textContent=it[0];b.onclick=it[1];d.appendChild(b)});
+    host.insertBefore(d,host.firstChild);
+  };}
+</script><script src="common.js?v=3"></script></head>
 <body>
 <div class="app">
 <header class="top">
@@ -124,34 +148,10 @@ button.alt:hover{background:var(--acs)}
 
 <section class="pane" id="pg">
  <div class="card cvcard" style="--k:#0891b2">
-  <h2 class="ch"><span class="ic">⌖</span>Hình vẽ<button class="tb" id="tgt" type="button" aria-expanded="true" onclick="toggleTools()" title="Ẩn hoặc hiện thanh công cụ (phím T) để có thêm chỗ cho hình">Ẩn công cụ</button></h2>
+  <h2 class="ch"><span class="ic">⌖</span>Hình vẽ</h2>
   <div class="cb">
    <div class="cv"><svg id="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540"></svg><div class="zm"><button class="tb" onclick="zoomBy(1.25)" title="Phóng to (+)">+</button><button class="tb" onclick="zoomBy(0.8)" title="Thu nhỏ (−)">−</button><button class="tb" onclick="zoomFit()" title="Vừa khung (0)">Vừa khung</button><button class="tb" onclick="centerView()" title="Đưa hình về giữa màn hình, giữ nguyên mức phóng">Về giữa</button><span id="zv">100%</span></div><p id="msg"></p></div>
-   <div class="tgs" role="toolbar" aria-label="Công cụ">
-    <div class="tg"><span class="tl">Chọn</span><div class="tr">
-     <button class="tb" data-tool="sel" aria-pressed="true" title="Kéo điểm, nhãn; kéo vào chỗ trống để dời khung nhìn">Kéo điểm / nhãn</button><button class="tb" data-tool="pan" title="Kéo khung nhìn (hoặc giữ Space, hoặc chuột giữa)">Bàn tay</button>
-    </div></div>
-    <div class="tg"><span class="tl">Dựng hình</span><div class="tr">
-     <button class="tb" data-tool="padd" title="Bấm vào cạnh để đặt điểm trên cạnh; bấm chỗ trống để đặt điểm trên mặt phẳng Oxy">Thêm điểm</button><button class="tb" data-tool="pmid" title="Bấm vào một cạnh để lấy trung điểm của cạnh đó">Trung điểm</button><button class="tb" data-tool="sseg" title="Bấm vào một điểm rồi kéo sang điểm khác (hoặc vào một cạnh) để nối">Nối điểm</button><select id="sk" aria-label="Loại"><option value="seg">Đoạn</option><option value="vec">Vectơ</option></select><select id="ss" aria-label="Kiểu nét"><option value="a">Nét tự động</option><option value="0">Nét liền</option><option value="1">Nét đứt</option></select><input id="segc" type="color" value="#14213d" title="Màu nét của đoạn nối" aria-label="Màu nét của đoạn nối" style="width:34px;height:30px;padding:1px"><select id="segw" aria-label="Độ đậm của đoạn nối" title="Độ đậm của đoạn nối"><option value="0.6">Mảnh</option><option value="1" selected>Vừa</option><option value="1.6">Đậm</option><option value="2.4">Rất đậm</option></select>
-    </div></div>
-    <div class="tg"><span class="tl">Bút vẽ</span><div class="tr">
-     <button class="tb" data-tool="pen">Bút</button><button class="tb" data-tool="seg">Đoạn</button><button class="tb" data-tool="line">Đường</button><button class="tb" data-tool="dot">Chấm</button><button class="tb" data-tool="erase">Tẩy</button>
-    </div></div>
-    <div class="tg"><span class="tl">Màu và nét</span><div class="tr">
-     <button class="sw" data-c="#d62828" style="background:#d62828" aria-label="Đỏ"></button><button class="sw" data-c="#1d4ed8" style="background:#1d4ed8" aria-label="Xanh dương"></button><button class="sw" data-c="#16a34a" style="background:#16a34a" aria-label="Xanh lá"></button><button class="sw" data-c="#111111" style="background:#111111" aria-label="Đen"></button>
-     <input id="pc" type="color" value="#d62828" aria-label="Màu tùy chọn">
-     <label class="inl">Dày <input id="pw" type="range" min="2" max="12" value="4"></label>
-     <label class="inl"><input id="pd" type="checkbox"> Đứt</label>
-    </div></div>
-    <div class="tg"><span class="tl">Bắt dính</span><div class="tr">
-     <label class="inl"><input id="snap" type="checkbox" checked> Điểm</label>
-     <label class="inl" title="Điểm tự do làm tròn tới bội của 0,5"><input id="gs" type="checkbox" checked> Lưới 0,5</label>
-     <label class="inl" title="Hoặc giữ phím Shift khi kéo"><input id="vz" type="checkbox"> Kéo theo chiều cao</label>
-    </div></div>
-    <div class="tg"><span class="tl">Thao tác</span><div class="tr">
-     <button class="tb" onclick="undoInk()" title="Ctrl+Z">Hoàn tác</button><button class="tb" onclick="redoInk()" title="Ctrl+Y">Làm lại</button><button class="tb" onclick="clearInk()">Xóa nét bút</button><button class="tb" onclick="clearAdded()">Xóa điểm &amp; đoạn</button><button class="tb" onclick="toggleFocus()" title="Ẩn hoặc hiện bảng điều khiển">Ẩn/hiện bảng</button>
-    </div></div>
-   </div>
+   
   </div>
  </div>
 </section>
@@ -178,6 +178,32 @@ button.alt:hover{background:var(--acs)}
    <p class="hint">Kéo thả tên điểm, tên trục trên hình để dời nhãn.</p>
   </div>
  </details>
+<details class="card tbx" style="--k:#7c3aed" open><summary class="ch"><span class="ic">✎</span>Công cụ</summary><div class="cb"><div class="tgs" role="toolbar" aria-label="Công cụ">
+    <div class="tg"><span class="tl">Chọn</span><div class="tr">
+     <button class="tb" data-tool="sel" aria-pressed="true" title="Kéo điểm, nhãn; kéo vào chỗ trống để dời khung nhìn">Kéo điểm / nhãn</button><button class="tb" data-tool="pan" title="Kéo khung nhìn (hoặc giữ Space, hoặc chuột giữa)">Bàn tay</button>
+    </div></div>
+    <div class="tg"><span class="tl">Dựng hình</span><div class="tr">
+     <button class="tb" data-tool="padd" title="Bấm vào cạnh để đặt điểm trên cạnh; bấm chỗ trống để đặt điểm trên mặt phẳng Oxy">Thêm điểm</button><button class="tb" data-tool="pmid" title="Bấm vào một cạnh để lấy trung điểm của cạnh đó">Trung điểm</button><button class="tb" data-tool="sseg" title="Bấm vào một điểm rồi kéo sang điểm khác (hoặc vào một cạnh) để nối">Nối điểm</button><select id="sk" aria-label="Loại"><option value="seg">Đoạn</option><option value="vec">Vectơ</option></select><select id="ss" aria-label="Kiểu nét"><option value="a">Nét tự động</option><option value="0">Nét liền</option><option value="1">Nét đứt</option></select><input id="segc" type="color" value="#14213d" title="Màu nét của đoạn nối" aria-label="Màu nét của đoạn nối" style="width:34px;height:30px;padding:1px"><select id="segw" aria-label="Độ đậm của đoạn nối" title="Độ đậm của đoạn nối"><option value="0.6">Mảnh</option><option value="1" selected>Vừa</option><option value="1.6">Đậm</option><option value="2.4">Rất đậm</option></select>
+    </div></div>
+    <div class="tg"><span class="tl">Bút vẽ</span><div class="tr">
+     <button class="tb" data-tool="pen">Bút</button><button class="tb" data-tool="seg">Đoạn</button><button class="tb" data-tool="line">Đường</button><button class="tb" data-tool="dot">Chấm</button><button class="tb" data-tool="erase">Tẩy</button>
+    </div></div>
+    <div class="tg"><span class="tl">Màu và nét</span><div class="tr">
+     <button class="sw" data-c="#d62828" style="background:#d62828" aria-label="Đỏ"></button><button class="sw" data-c="#1d4ed8" style="background:#1d4ed8" aria-label="Xanh dương"></button><button class="sw" data-c="#16a34a" style="background:#16a34a" aria-label="Xanh lá"></button><button class="sw" data-c="#111111" style="background:#111111" aria-label="Đen"></button>
+     <input id="pc" type="color" value="#d62828" aria-label="Màu tùy chọn">
+     <label class="inl">Dày <input id="pw" type="range" min="2" max="12" value="4"></label>
+     <label class="inl"><input id="pd" type="checkbox"> Đứt</label>
+    </div></div>
+    <div class="tg"><span class="tl">Bắt dính</span><div class="tr">
+     <label class="inl"><input id="snap" type="checkbox" checked> Điểm</label>
+     <label class="inl" title="Điểm tự do làm tròn tới bội của 0,5"><input id="gs" type="checkbox" checked> Lưới 0,5</label>
+     <label class="inl" title="Hoặc giữ phím Shift khi kéo"><input id="vz" type="checkbox"> Kéo theo chiều cao</label>
+    </div></div>
+    <div class="tg"><span class="tl">Thao tác</span><div class="tr">
+     <button class="tb" onclick="undoInk()" title="Ctrl+Z">Hoàn tác</button><button class="tb" onclick="redoInk()" title="Ctrl+Y">Làm lại</button><button class="tb" onclick="clearInk()">Xóa nét bút</button><button class="tb" onclick="clearAdded()">Xóa điểm &amp; đoạn</button><button class="tb" onclick="toggleFocus()" title="Ẩn hoặc hiện bảng điều khiển">Ẩn/hiện bảng</button>
+    </div></div>
+   </div></div></details>
+
 
  <details class="card" open style="--k:#2563eb"><summary class="ch"><span class="ic">▲</span>Dựng nhanh hình</summary>
   <div class="cb">
@@ -207,7 +233,7 @@ button.alt:hover{background:var(--acs)}
    <label for="pg">Gióng tọa độ</label>
    <select id="pg"><option value="n">Không gióng</option><option value="xy">Hình chiếu lên Oxy và gióng lên Ox, Oy</option><option value="box">Gióng đủ 3 trục (hình hộp tọa độ)</option></select>
    <button onclick="addPt()">Thêm điểm</button>
-   <p class="hint">Nhập lại cùng tên điểm để cập nhật tọa độ. Tên O dành cho gốc tọa độ. Cũng có thể dùng công cụ "Thêm điểm" trên thanh công cụ: bấm vào cạnh (cạnh của hình hoặc đoạn đã nối) để đặt điểm trên cạnh, bấm chỗ trống để đặt điểm trên mặt phẳng Oxy, rồi kéo để chỉnh. Kiểu gióng chọn ở trên áp dụng cho điểm mới.</p>
+   <p class="hint">Nhập lại cùng tên điểm để cập nhật tọa độ. Tên O dành cho gốc tọa độ. Cũng có thể dùng công cụ "Thêm điểm" trong thẻ Công cụ: bấm vào cạnh (cạnh của hình hoặc đoạn đã nối) để đặt điểm trên cạnh, bấm chỗ trống để đặt điểm trên mặt phẳng Oxy, rồi kéo để chỉnh. Kiểu gióng chọn ở trên áp dụng cho điểm mới.</p>
   </div>
  </details>
 
@@ -716,13 +742,11 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='+'||e.key==='='){zoomBy(1.25);}
   else if(e.key==='-'){zoomBy(0.8);}
   else if(e.key==='0'){zoomFit();}
-  else if(e.key==='t'||e.key==='T'){toggleTools();}
 });
 document.addEventListener('keyup',e=>{if(e.key===' '){spaceDown=false;$('svg').style.cursor='';}});
 render();
 
-/* ẩn hiện thanh công cụ và để khung vẽ theo tỉ lệ vùng hiển thị */
-function toggleTools(){const el=document.querySelector('.tgs'),h=!el.hidden;el.hidden=h;$('tgt').textContent=h?'Hiện công cụ':'Ẩn công cụ';$('tgt').setAttribute('aria-expanded',String(!h));}
+/* ẩn hiện thẻ Công cụ và để khung vẽ theo tỉ lệ vùng hiển thị */
 function fitH(){
   const r=document.querySelector('.cv').getBoundingClientRect();if(r.width<50||r.height<50)return;
   const nh=Math.max(300,Math.min(1600,Math.round(W*r.height/r.width)));if(Math.abs(nh-H)<2)return;
